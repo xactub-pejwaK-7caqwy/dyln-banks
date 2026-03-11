@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#0a0a0f"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="BANKING"/>
+  <title>DYLN BANKS</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:#0a0a0f;font-family:'DM Sans',sans-serif;color:#fff;overflow:hidden}
+    #root{height:100%;display:flex;flex-direction:column}
+    ::-webkit-scrollbar{width:0;height:0}
+    input,select,button,textarea{font-family:inherit}
+    input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.2)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(99,102,241,0.5)!important}
+    .tap{cursor:pointer;transition:transform .15s,opacity .15s;-webkit-tap-highlight-color:transparent}
+    .tap:active{transform:scale(.96);opacity:.85}
+    @keyframes slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+    .page{animation:slideUp .22s ease both}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:flex-end;z-index:100;animation:fadeIn .2s ease}
+    .modal-box{background:#13131f;border-radius:24px 24px 0 0;width:100%;padding:24px 20px 44px;border:1px solid rgba(255,255,255,0.08);animation:slideUp .25s ease;max-height:93vh;overflow-y:auto}
+    .modal-handle{width:40px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:0 auto 20px}
+    select{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 14px;color:#fff;font-size:14px;width:100%}
+    select option{background:#1a1a28}
+    .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+    .nav-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,15,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;padding:10px 0 env(safe-area-inset-bottom,22px);z-index:50}
+    .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:4px 0;-webkit-tap-highlight-color:transparent}
+    .content{flex:1;overflow-y:auto;padding:14px 20px;padding-bottom:100px;-webkit-overflow-scrolling:touch}
+    .top-bar{padding:14px 20px 0;display:flex;justify-content:space-between;align-items:center;background:#0a0a0f;flex-shrink:0}
+    .card{background:#13131f;border-radius:20px;padding:18px;border:1px solid rgba(255,255,255,.05);margin-bottom:14px}
+    .form-label{color:#9ca3af;font-size:12px;display:block;margin-bottom:6px;font-weight:500}
+    .form-input{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 14px;color:#fff;font-size:14px;margin-bottom:14px}
+    .btn-primary{width:100%;border:none;border-radius:16px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;color:#fff}
+    .progress-bar{background:rgba(255,255,255,.05);border-radius:6px;height:6px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:6px}
+    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);color:#fff;padding:12px 20px;border-radius:14px;font-size:13px;font-weight:600;white-space:nowrap;z-index:999;animation:toastIn .25s ease;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .stat-card{background:#13131f;border-radius:18px;padding:16px;border:1px solid rgba(255,255,255,.05)}
+    .pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:transparent;transition:all .2s}
+    .pin-dot.filled{background:#6366f1;border-color:#6366f1;box-shadow:0 0 8px rgba(99,102,241,.5)}
+    .pin-key{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:all .15s}
+    .pin-key:active{background:rgba(99,102,241,.3);transform:scale(.93)}
+    .shake{animation:shake .4s ease}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+    .row:last-child{border-bottom:none}
+    .section-label{color:#6b7280;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin:18px 0 10px}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ── Storage ───────────────────────────────────────────────────────
+const DB={
+  get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+// ── Helpers ───────────────────────────────────────────────────────
+const fmt  = n => 'RWF ' + Math.abs(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtS = n => n>=1000000?`RWF ${(n/1000000).toFixed(1)}M`:n>=1000?`RWF ${(n/1000).toFixed(1)}k`:`RWF ${(n||0).toLocaleString('en-US')}`;
+const today= () => new Date().toISOString().slice(0,10);
+const uid  = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ini  = n  => n.trim().split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const SC   = {active:'#34d399',completed:'#60a5fa',overdue:'#f87171'};
+const SB   = {active:'rgba(52,211,153,.13)',completed:'rgba(96,165,250,.13)',overdue:'rgba(248,113,113,.13)'};
+
+function parseInput(v){return parseFloat((v||'').replace(/,/g,''))||0;}
+function handleAmountInput(el,formKey){
+  const raw=el.value.replace(/[^0-9]/g,'');
+  if(!raw){el.value='';setForm(formKey||'amount','');return;}
+  el.value=parseInt(raw).toLocaleString('en-US');
+  setForm(formKey||'amount',raw);
+}
+
+// ── LOAN CALCULATION ──────────────────────────────────────────────
+/*
+  PENALTY RULES (updated):
+  - Interest % is per MONTH (e.g. 10% of principal every month)
+  - Client pays monthlyInterest each month on the due date
+  - On the LAST month: pays monthlyInterest + principal
+  - monthPaid[month#] = true means that month's interest was paid on time (or later)
+  - PENALTY applies PER MISSED MONTH — equal to half of the monthly interest amount
+  - Penalty is added only after 1 day past that month's due date (isLate = past due + not paid)
+  - If client later pays the month, penalty for that month remains (already incurred)
+*/
+function loanCalc(l){
+  const months   = l.months || 1;
+  const monthly  = Math.round(l.amount * (l.interest/100)); // RWF interest per month
+  const totalInt = monthly * months;
+  const baseDue  = l.amount + totalInt;
+  const penaltyPerMissedMonth = Math.round(monthly / 2);
+
+  const disbursed = new Date(l.disbursed || today());
+  const now = new Date(); now.setHours(0,0,0,0);
+
+  // Build per-month schedule
+  const schedule = Array.from({length:months}, (_,i) => {
+    const d = new Date(disbursed);
+    d.setMonth(d.getMonth() + i + 1);
+    d.setHours(0,0,0,0);
+    const dueDate  = d.toISOString().slice(0,10);
+    const isPaid   = !!(l.monthPaid||{})[String(i+1)];
+    // isLate = past due by at least 1 day AND not paid
+    const isLate   = !isPaid && now > d;
+    const isToday  = !isPaid && d.getTime() === now.getTime();
+    const daysLeft = Math.ceil((d - now) / 86400000);
+    return {
+      num:         i+1,
+      dueDate,
+      interest:    monthly,
+      // principal only on last month
+      principal:   i === months-1 ? l.amount : 0,
+      totalDue:    i === months-1 ? monthly + l.amount : monthly,
+      isPaid,
+      isLate,
+      isToday,
+      daysLeft
+    };
+  });
+
+  const missedMonths  = schedule.filter(s => s.isLate).length;
+  const paidMonths    = schedule.filter(s => s.isPaid).length;
+  const totalPenalty  = missedMonths * penaltyPerMissedMonth;
+  const grandTotal    = baseDue + totalPenalty;
+  const totalPaid     = l.paid || 0;
+  const outstanding   = Math.max(0, grandTotal - totalPaid);
+  const nextDue       = schedule.find(s => !s.isPaid);
+
+  return {monthly, totalInt, baseDue, penaltyPerMissedMonth, missedMonths, paidMonths, totalPenalty, grandTotal, totalPaid, outstanding, schedule, nextDue};
+}
+
+function getStatus(l){
+  if(l.status==='completed') return 'completed';
+  const {missedMonths, outstanding} = loanCalc(l);
+  if(outstanding <= 0) return 'completed';
+  if(missedMonths > 0) return 'overdue';
+  return 'active';
+}
+
+// ── PIN AUTH ──────────────────────────────────────────────────────
+let PS = {entry:'', stage:'check', error:'', newPin:''};
+function getPin(){ return DB.get('fh-pin'); }
+function handlePinKey(k){
+  if(PS.entry.length >= 6) return;
+  PS.entry += k; PS.error = ''; renderLock();
+  if(PS.entry.length === 6) setTimeout(processPinEntry, 200);
+}
+function handlePinDel(){ PS.entry = PS.entry.slice(0,-1); PS.error=''; renderLock(); }
+function processPinEntry(){
+  const saved=getPin(), e=PS.entry;
+  if(PS.stage==='check'){
+    if(!saved){ PS.stage='set'; PS.entry=''; renderLock(); return; }
+    if(e===saved){ state.locked=false; PS.entry=''; render(); }
+    else{ PS.error='Wrong PIN. Try again.'; PS.entry=''; renderLock(true); }
+  } else if(PS.stage==='set'){
+    PS.newPin=e; PS.stage='confirm'; PS.entry=''; renderLock();
+  } else if(PS.stage==='confirm'){
+    if(e===PS.newPin){ DB.set('fh-pin',e); state.locked=false; PS.entry=''; PS.stage='check'; render(); showToast('PIN set! 🔐'); }
+    else{ PS.error='PINs do not match.'; PS.entry=''; PS.stage='set'; PS.newPin=''; renderLock(true); }
+  }
+}
+function renderLock(shake=false){
+  const saved=getPin();
+  const subtitle = !saved ? 'Set a 6-digit PIN to secure your account'
+    : PS.stage==='set' ? 'Choose a 6-digit PIN'
+    : PS.stage==='confirm' ? 'Enter your PIN again to confirm'
+    : 'Enter your 6-digit PIN';
+  document.getElementById('root').innerHTML=`
+  <div style="position:fixed;inset:0;background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px">
+    <div style="margin-bottom:36px;text-align:center">
+      <div style="width:80px;height:80px;background:linear-gradient(135deg,#1a1a2e,#6366f1);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:36px">🏦</div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:6px">DYLN BANKS</h1>
+      <p style="color:#6b7280;font-size:13px">${subtitle}</p>
+    </div>
+    <div id="pin-dots" style="display:flex;gap:14px;margin-bottom:${PS.error?'12px':'36px'}" class="${shake?'shake':''}">
+      ${[0,1,2,3,4,5].map(i=>`<div class="pin-dot ${i<PS.entry.length?'filled':''}"></div>`).join('')}
+    </div>
+    ${PS.error?`<p style="color:#f87171;font-size:13px;margin-bottom:20px;text-align:center">${PS.error}</p>`:''}
+    <div style="display:grid;grid-template-columns:repeat(3,70px);gap:14px">
+      ${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`
+        <button class="pin-key tap" onclick="${k===''?'void(0)':k==='⌫'?'handlePinDel()':'handlePinKey(\''+k+'\')'}" style="${k===''?'opacity:0;pointer-events:none':k==='⌫'?';color:#f87171':''}">
+          ${k}
+        </button>`).join('')}
+    </div>
+    ${saved&&PS.stage==='check'?`<p style="color:#4b5563;font-size:12px;margin-top:28px">Forgot PIN? <span style="color:#818cf8;cursor:pointer" onclick="if(confirm('This will erase ALL data and reset the app. Continue?')){localStorage.clear();location.reload()}">Reset App</span></p>`:''}
+  </div>`;
+}
+
+// ── State ─────────────────────────────────────────────────────────
+let state = {
+  screen:'dashboard', modal:null, selected:null, form:{},
+  toast:null, toastTimer:null, locked:true,
+  loans: DB.get('fh-loans') || [],
+  txns:  DB.get('fh-txns')  || [],
+  capital: (()=>{ const s=DB.get('fh-capital'); return(s===null||s===undefined)?0:s; })(),
+};
+
+function setState(patch){
+  Object.assign(state, typeof patch==='function'?patch(state):patch);
+  if('loans'   in patch) DB.set('fh-loans',   state.loans);
+  if('txns'    in patch) DB.set('fh-txns',    state.txns);
+  if('capital' in patch) DB.set('fh-capital', state.capital);
+  render();
+}
+function showToast(msg,ok=true){
+  if(state.toastTimer) clearTimeout(state.toastTimer);
+  const t=setTimeout(()=>setState({toast:null,toastTimer:null}),3000);
+  setState({toast:{msg,ok},toastTimer:t});
+}
+function setForm(k,v){ state.form[k]=v; }
+
+// ── Computed ──────────────────────────────────────────────────────
+function computed(){
+  const loans = state.loans.map(l => {
+    const c=loanCalc(l); return {...l, ...c, ds:getStatus(l)};
+  });
+  const active    = loans.filter(l=>l.ds==='active');
+  const overdue   = loans.filter(l=>l.ds==='overdue');
+  const completed = loans.filter(l=>l.ds==='completed');
+  const totalRepaid    = state.txns.filter(t=>t.type==='repayment').reduce((a,t)=>a+t.amount,0);
+  const totalDisbursed = state.txns.filter(t=>t.type==='disbursement').reduce((a,t)=>a+t.amount,0);
+  const interestEarned = loans.reduce((a,l)=>a+Math.max(0,l.paid-l.amount),0);
+  const mNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now=new Date();
+  const last6=Array.from({length:6},(_,i)=>{
+    const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);
+    return{month:mNames[d.getMonth()],key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
+  });
+  const monthly=last6.map(({month,key})=>{
+    const loaned=state.txns.filter(t=>t.type==='disbursement'&&t.date?.startsWith(key)).reduce((a,t)=>a+t.amount,0);
+    const repaid=state.txns.filter(t=>t.type==='repayment'&&t.date?.startsWith(key)).reduce((a,t)=>a+t.amount,0);
+    return{month,loaned,repaid,profit:repaid-loaned};
+  });
+  return{loans,active,overdue,completed,totalRepaid,totalDisbursed,interestEarned,monthly};
+}
+
+// ── Actions ───────────────────────────────────────────────────────
+function addLoan(){
+  const f=state.form;
+  if(!f.name||!f.amount||!f.interest||!f.months||!f.returnDate){showToast('Fill all required fields',false);return;}
+  const amt=parseInput(f.amount), rate=parseFloat(f.interest), mos=parseInt(f.months);
+  if(amt<=0||rate<=0||mos<1){showToast('Invalid values entered',false);return;}
+  const loan={id:uid(),name:f.name,phone:f.phone||'',amount:amt,interest:rate,months:mos,paid:0,
+    returnDate:f.returnDate,disbursed:today(),note:f.note||'',status:'active',monthPaid:{}};
+  setState(s=>({
+    loans:[loan,...s.loans],
+    txns:[{id:uid(),type:'disbursement',clientName:f.name,amount:amt,date:today(),note:'Loan issued',loanId:loan.id},...s.txns],
+    capital:s.capital-amt, modal:null, form:{}
+  }));
+  showToast(`${fmt(amt)} loan issued to ${f.name}`);
+}
+
+function editLoan(){
+  const f=state.form;
+  const loan=state.loans.find(l=>l.id===f.editId);
+  if(!loan){showToast('Loan not found',false);return;}
+  if(!f.name||!f.amount||!f.interest||!f.months||!f.returnDate){showToast('Fill all required fields',false);return;}
+  const amt=parseInput(f.amount), rate=parseFloat(f.interest), mos=parseInt(f.months);
+  const capitalAdj = loan.amount - amt; // if loan reduced → return diff to capital
+  setState(s=>({
+    loans: s.loans.map(l => l.id===f.editId
+      ? {...l, name:f.name, phone:f.phone!==undefined?f.phone:l.phone,
+         amount:amt, interest:rate, months:mos, returnDate:f.returnDate,
+         note:f.note!==undefined?f.note:l.note}
+      : l),
+    capital: s.capital + capitalAdj,
+    modal:null, form:{}
+  }));
+  showToast('Loan updated ✓');
+}
+
+function openEditLoan(id){
+  const l=state.loans.find(x=>x.id===id);
+  if(!l) return;
+  setState({modal:'editLoan', selected:id, form:{
+    editId:id, name:l.name, phone:l.phone, amount:String(l.amount),
+    interest:String(l.interest), months:String(l.months),
+    returnDate:l.returnDate, note:l.note
+  }});
+}
+
+// Mark one month as paid (from schedule)
+function markMonthPaid(loanId, monthNum){
+  const loan=state.loans.find(l=>l.id===loanId);
+  if(!loan) return;
+  const calc=loanCalc(loan);
+  const slot=calc.schedule.find(s=>s.num===monthNum);
+  if(!slot||slot.isPaid) return;
+  const newMonthPaid={...(loan.monthPaid||{}), [String(monthNum)]:true};
+  // payment collected = interest amount (+ principal on last month)
+  const collected = slot.totalDue;
+  setState(s=>({
+    loans:s.loans.map(l=>l.id===loanId?{...l,paid:(l.paid||0)+collected,monthPaid:newMonthPaid}:l),
+    txns:[{id:uid(),type:'repayment',clientName:loan.name,amount:collected,date:today(),
+      note:`Month ${monthNum} payment`,loanId},...s.txns],
+    capital:s.capital+collected
+  }));
+  showToast(`Month ${monthNum} payment recorded`);
+}
+
+function addPayment(){
+  const f=state.form;
+  if(!f.loanId||!f.amount){showToast('Fill all required fields',false);return;}
+  const amt=parseInput(f.amount);
+  const loan=state.loans.find(l=>l.id===f.loanId);
+  if(!loan){showToast('Loan not found',false);return;}
+  const calc=loanCalc(loan);
+  const newPaid=loan.paid+amt;
+  setState(s=>({
+    loans:s.loans.map(l=>l.id===f.loanId?{...l,paid:newPaid,status:newPaid>=calc.grandTotal?'completed':l.status}:l),
+    txns:[{id:uid(),type:'repayment',clientName:loan.name,amount:amt,date:today(),note:f.note||'Payment received',loanId:f.loanId},...s.txns],
+    capital:s.capital+amt, modal:null, form:{}
+  }));
+  showToast(`${fmt(amt)} recorded from ${loan.name}`);
+}
+
+function addCapital(){
+  const f=state.form;
+  if(!f.amount){showToast('Enter an amount',false);return;}
+  const amt=parseInput(f.amount), isW=f.capitalType==='withdraw';
+  if(isW&&amt>state.capital){showToast('Not enough capital!',false);return;}
+  setState(s=>({
+    capital:isW?s.capital-amt:s.capital+amt,
+    txns:[{id:uid(),type:isW?'withdrawal':'capital',clientName:'Self',amount:amt,date:today(),note:f.note||(isW?'Capital withdrawal':'Capital top-up')},...s.txns],
+    modal:null, form:{}
+  }));
+  showToast(isW?`${fmt(amt)} withdrawn`:`Capital topped up by ${fmt(amt)}`);
+}
+
+function deleteLoan(id){
+  setState(s=>({loans:s.loans.filter(l=>l.id!==id), modal:null, selected:null}));
+  showToast('Loan deleted');
+}
+function deleteTransaction(id){
+  const t=state.txns.find(x=>x.id===id); if(!t) return;
+  let ca=0;
+  if(t.type==='repayment')   ca=-t.amount;
+  if(t.type==='disbursement')ca= t.amount;
+  if(t.type==='capital')     ca=-t.amount;
+  if(t.type==='withdrawal')  ca= t.amount;
+  setState(s=>({
+    txns:s.txns.filter(x=>x.id!==id), capital:s.capital+ca,
+    loans:t.type==='repayment'&&t.loanId
+      ?s.loans.map(l=>l.id===t.loanId?{...l,paid:Math.max(0,l.paid-t.amount)}:l)
+      :s.loans,
+    modal:null
+  }));
+  showToast('Transaction deleted');
+}
+
+// ── Bank Statement Download ───────────────────────────────────────
+function downloadStatement(){
+  const c=computed();
+  const{txns,capital}=state;
+  const dateStr=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const totalIn=txns.filter(t=>t.type==='repayment'||t.type==='capital').reduce((a,t)=>a+t.amount,0);
+  const totalOut=txns.filter(t=>t.type==='disbursement'||t.type==='withdrawal').reduce((a,t)=>a+t.amount,0);
+  const totalPenalties=c.loans.reduce((a,l)=>a+l.totalPenalty,0);
+  const rows=txns.map(t=>{
+    const isIn=t.type==='repayment'||t.type==='capital';
+    return`<tr><td>${t.date}</td><td>${t.clientName}</td><td style="text-transform:capitalize">${t.type}</td><td>${t.note||'-'}</td><td style="color:${isIn?'#16a34a':'#dc2626'};font-weight:600;text-align:right">${isIn?'+':'-'}${fmt(t.amount)}</td></tr>`;
+  }).join('');
+  const loanRows=c.loans.map(l=>`
+    <tr>
+      <td>${l.name}</td><td>${l.phone||'-'}</td>
+      <td style="text-align:right">${fmt(l.amount)}</td>
+      <td style="text-align:center">${l.interest}%/mo × ${l.months}mo</td>
+      <td style="text-align:right">${fmt(l.totalInt)}</td>
+      <td style="color:#dc2626;font-weight:600;text-align:right">${l.totalPenalty>0?'+'+fmt(l.totalPenalty):'-'}</td>
+      <td style="text-align:right;font-weight:700">${fmt(l.grandTotal)}</td>
+      <td style="text-align:right;color:#16a34a">${fmt(l.paid)}</td>
+      <td style="color:#dc2626;font-weight:600;text-align:right">${fmt(l.outstanding)}</td>
+      <td>${l.returnDate||'-'}</td>
+      <td><span style="background:${l.ds==='completed'?'#dcfce7':l.ds==='overdue'?'#fee2e2':'#dbeafe'};color:${l.ds==='completed'?'#16a34a':l.ds==='overdue'?'#dc2626':'#1d4ed8'};padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize">${l.ds}</span></td>
+    </tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>DYLN BANKS Statement</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;color:#1e293b;margin:0;padding:0}
+    .page{max-width:1000px;margin:0 auto;padding:48px 36px}
+    .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:36px;padding-bottom:28px;border-bottom:3px solid #0f172a}
+    .logo{font-size:32px;font-weight:900;letter-spacing:-1px}.logo span{color:#4f46e5}
+    .badge{display:inline-block;background:#0f172a;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;margin-top:6px}
+    .meta{text-align:right;font-size:13px;color:#64748b;line-height:1.8}
+    .section-title{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin:32px 0 14px}
+    .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .sum{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px}
+    .sum .lbl{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;font-weight:600}
+    .sum .val{font-size:20px;font-weight:800}
+    .hl{background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;border:none}
+    .hl .lbl{color:rgba(255,255,255,.6)}.hl .val{color:#fff}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;font-size:13px;margin-bottom:8px}
+    th{background:#0f172a;color:#fff;padding:12px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+    td{padding:11px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:nth-child(even) td{background:#f8fafc}
+    .foot{margin-top:48px;padding-top:24px;border-top:2px solid #e2e8f0;display:flex;justify-content:space-between;font-size:12px;color:#94a3b8}
+    .tr-row td{background:#f1f5f9!important;font-weight:700}
+    @media print{body{background:#fff}.page{padding:20px}}
+  </style></head><body><div class="page">
+  <div class="header">
+    <div><div class="logo">DYLN <span>BANKS</span></div><div class="badge">OFFICIAL BANK STATEMENT</div></div>
+    <div class="meta">
+      <div><strong>Statement Date:</strong> ${dateStr}</div>
+      <div><strong>Total Transactions:</strong> ${txns.length}</div>
+      <div><strong>Total Clients:</strong> ${state.loans.length}</div>
+    </div>
+  </div>
+  <div class="section-title">📊 Account Summary</div>
+  <div class="summary">
+    <div class="sum hl"><div class="lbl">Current Capital</div><div class="val">${fmt(capital)}</div></div>
+    <div class="sum"><div class="lbl">Total Money In</div><div class="val" style="color:#16a34a">${fmt(totalIn)}</div></div>
+    <div class="sum"><div class="lbl">Total Money Out</div><div class="val" style="color:#dc2626">${fmt(totalOut)}</div></div>
+    <div class="sum"><div class="lbl">Total Penalties</div><div class="val" style="color:#dc2626">${fmt(totalPenalties)}</div></div>
+  </div>
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:6px">Total Money Passed Through Account</div>
+    <div style="font-size:28px;font-weight:900">${fmt(totalIn+totalOut)}</div></div>
+    <div style="text-align:right;font-size:12px;color:#94a3b8"><div>${txns.length} transactions</div><div>${state.loans.length} clients</div></div>
+  </div>
+  <div class="section-title" style="margin-top:36px">💰 Loan Portfolio</div>
+  <table>
+    <thead><tr><th>Client</th><th>Phone</th><th style="text-align:right">Principal</th><th>Rate</th><th style="text-align:right">Total Interest</th><th style="color:#dc2626">Penalties</th><th style="text-align:right">Grand Total</th><th style="text-align:right">Paid</th><th style="text-align:right">Balance</th><th>Return Date</th><th>Status</th></tr></thead>
+    <tbody>${loanRows||'<tr><td colspan="11" style="text-align:center;color:#94a3b8;padding:20px">No loans</td></tr>'}
+    <tr class="tr-row"><td colspan="2">TOTALS</td><td style="text-align:right">${fmt(c.loans.reduce((a,l)=>a+l.amount,0))}</td><td></td><td style="text-align:right">${fmt(c.loans.reduce((a,l)=>a+l.totalInt,0))}</td><td style="color:#dc2626">${fmt(totalPenalties)}</td><td style="text-align:right">${fmt(c.loans.reduce((a,l)=>a+l.grandTotal,0))}</td><td style="text-align:right;color:#16a34a">${fmt(c.totalRepaid)}</td><td style="text-align:right;color:#dc2626">${fmt(c.loans.reduce((a,l)=>a+l.outstanding,0))}</td><td colspan="2"></td></tr>
+    </tbody>
+  </table>
+  <div class="section-title" style="margin-top:36px">📋 Transaction History (${txns.length})</div>
+  <table>
+    <thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Note</th><th style="text-align:right">Amount</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px">No transactions</td></tr>'}</tbody>
+  </table>
+  <div class="foot"><div>DYLN BANKS • Generated ${dateStr}</div><div>Official lending account statement</div></div>
+  </div></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`DYLN-BANKS-Statement-${today()}.html`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Statement downloaded! 📄');
+}
+
+// ── Sparkline ─────────────────────────────────────────────────────
+function sparkline(data,maxVal,color){
+  if(!data.length||maxVal===0) return'';
+  const pts=data.map((v,i)=>({x:(i/(data.length-1||1))*290+5,y:68-(Math.max(0,v)/Math.max(maxVal,1))*60}));
+  const path=pts.map((p,i)=>`${i===0?'M':'L'} ${p.x} ${p.y}`).join(' ');
+  const area=path+` L ${pts[pts.length-1].x} 72 L ${pts[0].x} 72 Z`;
+  return`<svg width="100%" height="72" viewBox="0 0 300 72" preserveAspectRatio="none">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity=".3"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#sg)"/>
+    <path d="${path}" stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${color}" stroke="#13131f" stroke-width="2"/>`).join('')}
+  </svg>`;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────
+function render(){
+  if(state.locked){ renderLock(); return; }
+  const c=computed();
+  const{screen,txns,capital,modal,selected,form,toast}=state;
+  const{loans,active,overdue,completed,totalRepaid,totalDisbursed,interestEarned,monthly}=c;
+  const maxProfit=Math.max(...monthly.map(m=>Math.abs(m.profit)),1);
+  const navItems=[
+    {id:'dashboard',emoji:'⊞',label:'Home'},
+    {id:'loans',emoji:'📄',label:'Loans'},
+    {id:'transactions',emoji:'↕',label:'Payments'},
+    {id:'statement',emoji:'📊',label:'Statement'},
+  ];
+
+  // ── DASHBOARD ────────────────────────────────────────────────────
+  let pageHTML='';
+  if(screen==='dashboard') pageHTML=`<div class="page">
+    <div style="background:linear-gradient(135deg,#13132a,#1a1040 60%,#0f2040);border-radius:22px;padding:22px 20px;margin-bottom:14px;border:1px solid rgba(99,102,241,.2);position:relative;overflow:hidden">
+      <div style="position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:rgba(99,102,241,.06)"></div>
+      <p style="color:rgba(255,255,255,.4);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Available Capital</p>
+      <h2 style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;margin-bottom:18px">${fmt(capital)}</h2>
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        <div><p style="color:rgba(255,255,255,.3);font-size:10px;margin-bottom:2px">Loaned Out</p><p style="color:#fbbf24;font-size:14px;font-weight:700">${fmtS(loans.reduce((a,l)=>a+l.amount,0))}</p></div>
+        <div><p style="color:rgba(255,255,255,.3);font-size:10px;margin-bottom:2px">Recovered</p><p style="color:#34d399;font-size:14px;font-weight:700">${fmtS(totalRepaid)}</p></div>
+        <div><p style="color:rgba(255,255,255,.3);font-size:10px;margin-bottom:2px">Interest Earned</p><p style="color:#a78bfa;font-size:14px;font-weight:700">${fmtS(interestEarned)}</p></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      ${[{label:'Active Loans',value:active.length,color:'#34d399',emoji:'📋',sub:`${fmtS(active.reduce((a,l)=>a+l.amount,0))} out`},
+         {label:'Overdue',value:overdue.length,color:'#f87171',emoji:'⚠️',sub:overdue.length?'Needs attention':'All clear'},
+         {label:'Completed',value:completed.length,color:'#60a5fa',emoji:'✅',sub:'Fully repaid'},
+         {label:'Total Clients',value:loans.length,color:'#fbbf24',emoji:'👥',sub:`${loans.length} borrowers`}
+      ].map(s=>`<div class="stat-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:22px">${s.emoji}</span><div style="width:8px;height:8px;border-radius:50%;background:${s.color};animation:pulse 2s infinite"></div></div>
+        <p style="font-size:26px;font-weight:800">${s.value}</p>
+        <p style="color:#6b7280;font-size:11px;margin-top:2px">${s.label}</p>
+        <p style="color:${s.color};font-size:11px;margin-top:3px;font-weight:500">${s.sub}</p>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:14px;font-weight:700">Profit Trend</h3>
+        <span style="color:#34d399;font-size:11px;font-weight:700;background:rgba(52,211,153,.1);padding:3px 10px;border-radius:20px">${(monthly[5]?.profit||0)>=(monthly[4]?.profit||0)?'↑':'↓'} ${fmtS(Math.abs(monthly[5]?.profit||0))}</span>
+      </div>
+      ${sparkline(monthly.map(m=>m.profit),maxProfit,'#6366f1')}
+      <div style="display:flex;justify-content:space-between;margin-top:6px">${monthly.map(m=>`<span style="color:#374151;font-size:9px;font-weight:600">${m.month}</span>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+        <h3 style="font-size:14px;font-weight:700">Recent Activity</h3>
+        <button class="tap" onclick="go('transactions')" style="color:#818cf8;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600">See all →</button>
+      </div>
+      ${txns.slice(0,4).map((t,i)=>`
+        <div style="display:flex;align-items:center;gap:12px;padding:9px 0;${i<3?'border-bottom:1px solid rgba(255,255,255,.04)':''}">
+          <div style="width:36px;height:36px;border-radius:11px;flex-shrink:0;background:${t.type==='repayment'?'rgba(52,211,153,.1)':t.type==='capital'?'rgba(99,102,241,.1)':t.type==='withdrawal'?'rgba(251,191,36,.1)':'rgba(239,68,68,.1)'};display:flex;align-items:center;justify-content:center;font-size:16px">
+            ${t.type==='repayment'?'💵':t.type==='capital'?'🏦':t.type==='withdrawal'?'💸':'📤'}
+          </div>
+          <div style="flex:1;min-width:0"><p style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.clientName}</p><p style="color:#4b5563;font-size:11px">${t.note}</p></div>
+          <div style="text-align:right;flex-shrink:0">
+            <p style="color:${t.type==='disbursement'||t.type==='withdrawal'?'#f87171':'#34d399'};font-size:13px;font-weight:700">${t.type==='disbursement'||t.type==='withdrawal'?'-':'+'}${fmtS(t.amount)}</p>
+            <p style="color:#374151;font-size:10px">${t.date}</p>
+          </div>
+        </div>`).join('')}
+      ${txns.length===0?'<p style="color:#374151;font-size:13px;text-align:center;padding:10px 0">No activity yet</p>':''}
+    </div>
+  </div>`;
+
+  // ── LOANS ────────────────────────────────────────────────────────
+  if(screen==='loans') pageHTML=`<div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800">Loans</h2>
+      <button class="tap" onclick="setState({modal:'addLoan',form:{}})" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:14px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer">+ New Loan</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px">
+      ${[['All',loans.length,'#fff'],['Active',active.length,'#34d399'],['Overdue',overdue.length,'#f87171'],['Done',completed.length,'#60a5fa']].map(([l,v,col])=>`
+        <div style="flex-shrink:0;background:#13131f;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:8px 14px;text-align:center">
+          <p style="color:${col};font-size:15px;font-weight:800">${v}</p><p style="color:#4b5563;font-size:10px">${l}</p>
+        </div>`).join('')}
+    </div>
+    ${loans.length===0?`<div style="text-align:center;padding:60px 0;color:#374151"><div style="font-size:40px;margin-bottom:12px">📋</div><p>No loans yet</p></div>`:''}
+    ${loans.map(l=>{
+      const prog=Math.min((l.paid/l.grandTotal)*100,100), sc=SC[l.ds];
+      const next=l.nextDue;
+      const daysLeftLabel = l.ds==='completed'?'✅ Done'
+        : l.ds==='overdue'?`⚠️ ${l.missedMonths} month${l.missedMonths>1?'s':''} missed`
+        : next?.isToday?'🔔 Interest due today'
+        : next?`${next.daysLeft}d to next payment`:'';
+      return`<div class="tap" onclick="setState({modal:'loanDetail',selected:'${l.id}'})" style="background:#13131f;border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid rgba(255,255,255,.05)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="width:42px;height:42px;border-radius:13px;background:${sc}22;display:flex;align-items:center;justify-content:center;color:${sc};font-size:14px;font-weight:800;flex-shrink:0">${ini(l.name)}</div>
+            <div>
+              <p style="font-size:14px;font-weight:600">${l.name}</p>
+              <p style="color:#4b5563;font-size:11px">${l.phone||'No phone'} · ${l.months}mo · Return: ${l.returnDate}</p>
+            </div>
+          </div>
+          <span class="chip" style="color:${sc};background:${SB[l.ds]}">${l.ds}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+          <div><p style="color:#4b5563;font-size:10px;margin-bottom:2px">Principal</p><p style="font-size:13px;font-weight:700">${fmt(l.amount)}</p></div>
+          <div style="text-align:center"><p style="color:#4b5563;font-size:10px;margin-bottom:2px">Interest/mo</p><p style="color:#fbbf24;font-size:13px;font-weight:700">${fmt(l.monthly)}</p></div>
+          ${l.totalPenalty>0?`<div style="text-align:center"><p style="color:#f87171;font-size:10px;margin-bottom:2px;font-weight:700">⚠️ Penalty</p><p style="color:#f87171;font-size:13px;font-weight:700">+${fmt(l.totalPenalty)}</p></div>`:''}
+          <div style="text-align:right"><p style="color:#4b5563;font-size:10px;margin-bottom:2px">Outstanding</p><p style="color:#f87171;font-size:13px;font-weight:700">${fmt(l.outstanding)}</p></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${prog}%;background:${sc}"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px">
+          <span style="color:#374151;font-size:10px">${fmt(l.paid)} paid · ${l.paidMonths}/${l.months} months</span>
+          <span style="color:${l.ds==='overdue'?'#f87171':sc};font-size:10px;font-weight:600">${daysLeftLabel}</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  // ── TRANSACTIONS ─────────────────────────────────────────────────
+  if(screen==='transactions') pageHTML=`<div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800">Payments</h2>
+      <button class="tap" onclick="setState({modal:'addPayment',form:{}})" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;border-radius:14px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer">+ Record</button>
+    </div>
+    <div class="grid-2">
+      <div style="background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:16px;padding:14px">
+        <p style="color:#34d399;font-size:10px;margin-bottom:4px;font-weight:700">↙ TOTAL IN</p>
+        <p style="font-size:18px;font-weight:800">${fmtS(totalRepaid)}</p>
+        <p style="color:#4b5563;font-size:11px">Repayments received</p>
+      </div>
+      <div style="background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);border-radius:16px;padding:14px">
+        <p style="color:#f87171;font-size:10px;margin-bottom:4px;font-weight:700">↗ TOTAL OUT</p>
+        <p style="font-size:18px;font-weight:800">${fmtS(totalDisbursed)}</p>
+        <p style="color:#4b5563;font-size:11px">Loans disbursed</p>
+      </div>
+    </div>
+    ${txns.length===0?`<div style="text-align:center;padding:60px 0;color:#374151"><div style="font-size:40px;margin-bottom:12px">📒</div><p>No transactions yet</p></div>`:''}
+    ${txns.map(t=>`
+      <div style="background:#13131f;border-radius:16px;padding:14px;margin-bottom:10px;border:1px solid rgba(255,255,255,.04);display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:14px;flex-shrink:0;background:${t.type==='repayment'?'rgba(52,211,153,.1)':t.type==='capital'?'rgba(99,102,241,.1)':t.type==='withdrawal'?'rgba(251,191,36,.1)':'rgba(239,68,68,.1)'};display:flex;align-items:center;justify-content:center;font-size:20px">
+          ${t.type==='repayment'?'💵':t.type==='capital'?'🏦':t.type==='withdrawal'?'💸':'📤'}
+        </div>
+        <div style="flex:1;min-width:0">
+          <p style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.clientName}</p>
+          <p style="color:#4b5563;font-size:11px">${t.note} · ${t.date}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <div style="text-align:right">
+            <p style="color:${t.type==='disbursement'||t.type==='withdrawal'?'#f87171':'#34d399'};font-size:15px;font-weight:800">${t.type==='disbursement'||t.type==='withdrawal'?'-':'+'}${fmt(t.amount)}</p>
+            <span class="chip" style="color:${t.type==='repayment'?'#34d399':t.type==='capital'?'#818cf8':t.type==='withdrawal'?'#fbbf24':'#f87171'};background:${t.type==='repayment'?'rgba(52,211,153,.1)':t.type==='capital'?'rgba(99,102,241,.1)':t.type==='withdrawal'?'rgba(251,191,36,.1)':'rgba(239,68,68,.1)'}">${t.type}</span>
+          </div>
+          <button class="tap" onclick="setState({modal:'confirmDeleteTxn',selected:'${t.id}'})" style="width:34px;height:34px;border-radius:10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#f87171;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center">🗑</button>
+        </div>
+      </div>`).join('')}
+  </div>`;
+
+  // ── STATEMENT ────────────────────────────────────────────────────
+  if(screen==='statement'){
+    const totalIn=txns.filter(t=>t.type==='repayment'||t.type==='capital').reduce((a,t)=>a+t.amount,0);
+    const totalOut=txns.filter(t=>t.type==='disbursement'||t.type==='withdrawal').reduce((a,t)=>a+t.amount,0);
+    const totalPenalties=loans.reduce((a,l)=>a+l.totalPenalty,0);
+    pageHTML=`<div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800">Bank Statement</h2>
+      <button class="tap" onclick="downloadStatement()" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;border-radius:14px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">⬇ Download</button>
+    </div>
+    <p style="color:#4b5563;font-size:12px;margin-bottom:18px">${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>
+    <div class="grid-2">
+      <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:16px;padding:14px"><p style="color:#818cf8;font-size:10px;font-weight:700;margin-bottom:4px">CURRENT CAPITAL</p><p style="font-size:17px;font-weight:800">${fmt(capital)}</p></div>
+      <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:16px;padding:14px"><p style="color:#a78bfa;font-size:10px;font-weight:700;margin-bottom:4px">INTEREST EARNED</p><p style="font-size:17px;font-weight:800">${fmt(interestEarned)}</p></div>
+      <div style="background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:16px;padding:14px"><p style="color:#34d399;font-size:10px;font-weight:700;margin-bottom:4px">TOTAL MONEY IN</p><p style="font-size:17px;font-weight:800">${fmt(totalIn)}</p></div>
+      <div style="background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);border-radius:16px;padding:14px"><p style="color:#f87171;font-size:10px;font-weight:700;margin-bottom:4px">TOTAL MONEY OUT</p><p style="font-size:17px;font-weight:800">${fmt(totalOut)}</p></div>
+    </div>
+    <div class="card">
+      <p style="color:#6b7280;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Total Money Passed Through Account</p>
+      <p style="font-size:28px;font-weight:800">${fmt(totalIn+totalOut)}</p>
+      <p style="color:#4b5563;font-size:12px;margin-top:4px">${txns.length} transactions · ${loans.length} clients</p>
+    </div>
+    <div class="card">
+      <p class="section-label" style="margin-top:0">Portfolio Summary</p>
+      ${[['Total Issued',fmt(loans.reduce((a,l)=>a+l.amount,0)),'#fbbf24'],
+         ['Total Interest (all loans)',fmt(loans.reduce((a,l)=>a+l.totalInt,0)),'#fbbf24'],
+         ['Total Penalties',fmt(totalPenalties),totalPenalties>0?'#f87171':'#4b5563'],
+         ['Grand Total Due',fmt(loans.reduce((a,l)=>a+l.grandTotal,0)),'#f87171'],
+         ['Total Collected',fmt(totalRepaid),'#34d399'],
+         ['Outstanding Balance',fmt(loans.reduce((a,l)=>a+l.outstanding,0)),'#f87171'],
+         ['Active',active.length+' loans','#60a5fa'],
+         ['Overdue',overdue.length+' loans',overdue.length?'#f87171':'#34d399'],
+         ['Completed',completed.length+' loans','#34d399'],
+      ].map(([l,v,col])=>`<div class="row"><span style="color:#6b7280;font-size:13px">${l}</span><span style="color:${col};font-size:13px;font-weight:700">${v}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <p class="section-label" style="margin-top:0">Full Transaction Log (${txns.length})</p>
+      ${txns.length===0?'<p style="color:#374151;font-size:13px;text-align:center;padding:10px 0">No transactions yet</p>':''}
+      ${txns.map((t,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:${i<txns.length-1?'1px solid rgba(255,255,255,.04)':'none'}">
+          <div style="width:8px;height:8px;border-radius:50%;background:${t.type==='repayment'||t.type==='capital'?'#34d399':'#f87171'};flex-shrink:0"></div>
+          <div style="flex:1;min-width:0">
+            <p style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.clientName} — <span style="color:#6b7280;font-weight:400;text-transform:capitalize">${t.type}</span></p>
+            <p style="color:#4b5563;font-size:11px">${t.note} · ${t.date}</p>
+          </div>
+          <p style="color:${t.type==='disbursement'||t.type==='withdrawal'?'#f87171':'#34d399'};font-size:13px;font-weight:700;flex-shrink:0">${t.type==='disbursement'||t.type==='withdrawal'?'-':'+'}${fmt(t.amount)}</p>
+        </div>`).join('')}
+    </div>
+  </div>`;}
+
+  // ── MODALS ────────────────────────────────────────────────────────
+  let modalHTML='';
+
+  // ADD LOAN
+  if(modal==='addLoan'){
+    const pa=parseInput(form.amount), pr=parseFloat(form.interest||0), pm=parseInt(form.months||1);
+    const pMonthly=Math.round(pa*(pr/100)), pTotalInt=pMonthly*pm, pBase=pa+pTotalInt, pPenalty=Math.round(pMonthly/2);
+    modalHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-box">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:20px">Issue New Loan</h3>
+      <label class="form-label">Client Full Name *</label>
+      <input class="form-input" placeholder="e.g. John Doe" value="${form.name||''}" oninput="setForm('name',this.value)"/>
+      <label class="form-label">Phone Number</label>
+      <input class="form-input" type="tel" placeholder="078 000 0000" value="${form.phone||''}" oninput="setForm('phone',this.value)"/>
+      <label class="form-label">Loan Amount (RWF) *</label>
+      <input class="form-input" type="text" inputmode="numeric" placeholder="e.g. 500,000" value="${form.amount?parseInt(form.amount).toLocaleString('en-US'):''}" oninput="handleAmountInput(this)"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label class="form-label">Monthly Interest (%) *</label>
+          <input class="form-input" type="number" placeholder="e.g. 10" value="${form.interest||''}" oninput="setForm('interest',this.value);render()"/>
+        </div>
+        <div>
+          <label class="form-label">Number of Months *</label>
+          <input class="form-input" type="number" placeholder="e.g. 3" min="1" value="${form.months||''}" oninput="setForm('months',this.value);render()"/>
+        </div>
+      </div>
+      <label class="form-label">Final Return Date *</label>
+      <input class="form-input" type="date" value="${form.returnDate||''}" oninput="setForm('returnDate',this.value)"/>
+      <label class="form-label">Notes</label>
+      <input class="form-input" placeholder="Purpose of loan..." value="${form.note||''}" oninput="setForm('note',this.value)"/>
+      ${pa&&pr&&pm?`
+      <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);border-radius:14px;padding:14px;margin-bottom:14px">
+        <p style="color:#818cf8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Loan Breakdown</p>
+        <div class="row"><span style="color:#9ca3af;font-size:12px">Principal</span><span style="font-size:12px;font-weight:600">${fmt(pa)}</span></div>
+        <div class="row"><span style="color:#9ca3af;font-size:12px">Monthly Interest (${pr}%)</span><span style="color:#fbbf24;font-size:12px;font-weight:600">${fmt(pMonthly)}/month</span></div>
+        <div class="row"><span style="color:#9ca3af;font-size:12px">Total Interest (× ${pm} months)</span><span style="color:#fbbf24;font-size:12px;font-weight:600">${fmt(pTotalInt)}</span></div>
+        <div class="row"><span style="color:#9ca3af;font-size:12px">Base Total Due</span><span style="font-size:13px;font-weight:700">${fmt(pBase)}</span></div>
+        <div class="row"><span style="color:#f87171;font-size:12px">⚠️ Penalty if month missed</span><span style="color:#f87171;font-size:12px;font-weight:600">+${fmt(pPenalty)}/missed month</span></div>
+        <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:2px">
+          <span style="color:#fff;font-size:13px;font-weight:700">Total if paid on time</span>
+          <span style="color:#34d399;font-size:15px;font-weight:800">${fmt(pBase)}</span>
+        </div>
+      </div>`:''}
+      <button class="tap btn-primary" onclick="addLoan()" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">Issue Loan ✓</button>
+    </div></div>`;}
+
+  // EDIT LOAN
+  if(modal==='editLoan'&&selected){
+    const l=loans.find(x=>x.id===selected);
+    if(l){
+      const ea=parseInput(form.amount)||l.amount;
+      const er=parseFloat(form.interest||l.interest);
+      const em=parseInt(form.months||l.months);
+      const eMonthly=Math.round(ea*(er/100)), eTotalInt=eMonthly*em, eBase=ea+eTotalInt, ePenalty=Math.round(eMonthly/2);
+      modalHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-box">
+        <div class="modal-handle"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h3 style="font-size:18px;font-weight:700">Edit Loan</h3>
+          <span class="chip" style="color:${SC[l.ds]};background:${SB[l.ds]}">${l.ds}</span>
+        </div>
+        <label class="form-label">Client Full Name *</label>
+        <input class="form-input" placeholder="Client name" value="${form.name!==undefined?form.name:l.name}" oninput="setForm('name',this.value)"/>
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" type="tel" placeholder="078 000 0000" value="${form.phone!==undefined?form.phone:l.phone}" oninput="setForm('phone',this.value)"/>
+        <label class="form-label">Loan Amount (RWF) *</label>
+        <input class="form-input" type="text" inputmode="numeric" value="${(form.amount!==undefined?parseInt(form.amount):l.amount).toLocaleString('en-US')}" oninput="handleAmountInput(this)"/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label class="form-label">Monthly Interest (%) *</label>
+            <input class="form-input" type="number" value="${form.interest!==undefined?form.interest:l.interest}" oninput="setForm('interest',this.value);render()"/>
+          </div>
+          <div>
+            <label class="form-label">Number of Months *</label>
+            <input class="form-input" type="number" min="1" value="${form.months!==undefined?form.months:l.months}" oninput="setForm('months',this.value);render()"/>
+          </div>
+        </div>
+        <label class="form-label">Final Return Date *</label>
+        <input class="form-input" type="date" value="${form.returnDate!==undefined?form.returnDate:l.returnDate}" oninput="setForm('returnDate',this.value)"/>
+        <label class="form-label">Notes</label>
+        <input class="form-input" placeholder="Notes..." value="${form.note!==undefined?form.note:l.note}" oninput="setForm('note',this.value)"/>
+        <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);border-radius:14px;padding:14px;margin-bottom:14px">
+          <p style="color:#818cf8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Updated Breakdown</p>
+          <div class="row"><span style="color:#9ca3af;font-size:12px">Monthly Interest</span><span style="color:#fbbf24;font-size:12px;font-weight:600">${fmt(eMonthly)}/month</span></div>
+          <div class="row"><span style="color:#9ca3af;font-size:12px">Total Interest (×${em}mo)</span><span style="color:#fbbf24;font-size:12px;font-weight:600">${fmt(eTotalInt)}</span></div>
+          <div class="row"><span style="color:#9ca3af;font-size:12px">Base Total Due</span><span style="font-size:13px;font-weight:700">${fmt(eBase)}</span></div>
+          <div class="row"><span style="color:#f87171;font-size:12px">⚠️ Penalty per missed month</span><span style="color:#f87171;font-size:12px;font-weight:600">+${fmt(ePenalty)}</span></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="tap" onclick="setState({modal:null})" style="flex:1;background:rgba(255,255,255,.06);color:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">Cancel</button>
+          <button class="tap" onclick="editLoan()" style="flex:2;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">Save Changes ✓</button>
+        </div>
+      </div></div>`;}
+  }
+
+  // LOAN DETAIL
+  if(modal==='loanDetail'&&selected){
+    const l=loans.find(x=>x.id===selected);
+    if(l){ modalHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-box">
+      <div class="modal-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:48px;height:48px;border-radius:15px;background:${SC[l.ds]}22;display:flex;align-items:center;justify-content:center;color:${SC[l.ds]};font-size:17px;font-weight:800">${ini(l.name)}</div>
+          <div><h4 style="font-size:16px;font-weight:700">${l.name}</h4><p style="color:#4b5563;font-size:12px">${l.phone||'No phone'}</p></div>
+        </div>
+        <span class="chip" style="color:${SC[l.ds]};background:${SB[l.ds]}">${l.ds}</span>
+      </div>
+
+      <!-- Key Figures -->
+      <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px;margin-bottom:14px">
+        <div class="row"><span style="color:#6b7280;font-size:12px">Principal</span><span style="font-size:13px;font-weight:600">${fmt(l.amount)}</span></div>
+        <div class="row"><span style="color:#6b7280;font-size:12px">Monthly Interest (${l.interest}%)</span><span style="color:#fbbf24;font-size:13px;font-weight:600">${fmt(l.monthly)}/mo</span></div>
+        <div class="row"><span style="color:#6b7280;font-size:12px">Total Interest (${l.months} months)</span><span style="color:#fbbf24;font-size:13px;font-weight:600">${fmt(l.totalInt)}</span></div>
+        <div class="row"><span style="color:#6b7280;font-size:12px">Base Total Due</span><span style="font-size:13px;font-weight:600">${fmt(l.baseDue)}</span></div>
+        ${l.totalPenalty>0?`
+        <div style="background:rgba(248,113,113,.07);border-radius:10px;padding:10px;margin:8px 0">
+          <div class="row" style="border-bottom:none;padding:3px 0"><span style="color:#f87171;font-size:12px;font-weight:700">⚠️ Penalties Applied</span><span style="color:#f87171;font-size:13px;font-weight:800">+${fmt(l.totalPenalty)}</span></div>
+          <p style="color:#6b7280;font-size:11px;margin-top:2px">${l.missedMonths} missed month${l.missedMonths>1?'s':''} × ${fmt(l.penaltyPerMissedMonth)} each</p>
+        </div>`:'<div class="row"><span style="color:#6b7280;font-size:12px">Penalties</span><span style="color:#34d399;font-size:12px;font-weight:600">None ✓</span></div>'}
+        <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.06);margin-top:4px">
+          <span style="color:#fff;font-size:13px;font-weight:700">Grand Total Due</span>
+          <span style="color:#f87171;font-size:16px;font-weight:800">${fmt(l.grandTotal)}</span>
+        </div>
+        <div class="row" style="margin-top:4px"><span style="color:#6b7280;font-size:12px">Amount Paid</span><span style="color:#34d399;font-size:13px;font-weight:600">${fmt(l.paid)}</span></div>
+        <div class="row"><span style="color:#fff;font-size:13px;font-weight:700">Outstanding Balance</span><span style="color:#f87171;font-size:15px;font-weight:800">${fmt(l.outstanding)}</span></div>
+        <div class="row"><span style="color:#6b7280;font-size:12px">Return Date</span><span style="font-size:12px;font-weight:600">${l.returnDate}</span></div>
+        <div class="row"><span style="color:#6b7280;font-size:12px">Note</span><span style="font-size:12px;text-align:right;max-width:55%">${l.note||'—'}</span></div>
+      </div>
+
+      <!-- Monthly Schedule -->
+      <p class="section-label">Payment Schedule</p>
+      ${l.schedule.map(s=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <div style="width:32px;height:32px;border-radius:9px;flex-shrink:0;background:${s.isPaid?'rgba(52,211,153,.15)':s.isLate?'rgba(248,113,113,.15)':'rgba(255,255,255,.05)'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:${s.isPaid?'#34d399':s.isLate?'#f87171':'#6b7280'}">${s.num}</div>
+          <div style="flex:1">
+            <p style="font-size:12px;font-weight:600">Month ${s.num} — Due ${s.dueDate}</p>
+            <p style="color:#4b5563;font-size:11px">Interest: ${fmt(s.interest)}${s.principal>0?' + Principal: '+fmt(s.principal):''}</p>
+            ${s.isLate?`<p style="color:#f87171;font-size:11px;font-weight:600">⚠️ Penalty applied: +${fmt(l.penaltyPerMissedMonth)}</p>`:''}
+          </div>
+          <div style="flex-shrink:0;text-align:right">
+            <p style="font-size:13px;font-weight:700">${fmt(s.totalDue)}</p>
+            ${s.isPaid
+              ?`<span style="color:#34d399;font-size:11px;font-weight:700">✓ Paid</span>`
+              :s.isLate
+                ?`<span style="color:#f87171;font-size:11px;font-weight:700">Missed</span>`
+                :s.isToday
+                  ?`<button class="tap" onclick="markMonthPaid('${l.id}',${s.num})" style="background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.3);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer">Due Today — Mark Paid</button>`
+                  :`<button class="tap" onclick="markMonthPaid('${l.id}',${s.num})" style="background:rgba(99,102,241,.12);color:#818cf8;border:1px solid rgba(99,102,241,.2);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer">Mark Paid</button>`}
+          </div>
+        </div>`).join('')}
+
+      <!-- Actions -->
+      <div style="display:flex;gap:8px;margin-top:18px">
+        <button class="tap" onclick="openEditLoan('${l.id}')" style="flex:1;background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.25);border-radius:14px;padding:13px;font-size:13px;font-weight:700;cursor:pointer">✏️ Edit</button>
+        <button class="tap" onclick="setState({modal:'addPayment',form:{loanId:'${l.id}'}})" style="flex:2;background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;border-radius:14px;padding:13px;font-size:13px;font-weight:700;cursor:pointer">+ Record Payment</button>
+        <button class="tap" onclick="if(confirm('Delete this loan?'))deleteLoan('${l.id}')" style="width:46px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.25);border-radius:14px;font-size:18px;cursor:pointer">🗑</button>
+      </div>
+    </div></div>`;}
+  }
+
+  // ADD PAYMENT
+  if(modal==='addPayment'){
+    const openLoans=loans.filter(l=>l.ds!=='completed');
+    const selLoan=form.loanId?loans.find(l=>l.id===form.loanId):null;
+    modalHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-box">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:20px">Record Payment</h3>
+      <label class="form-label">Select Client / Loan *</label>
+      <select onchange="setForm('loanId',this.value);render()" style="margin-bottom:14px">
+        <option value="">-- Choose loan --</option>
+        ${openLoans.map(l=>`<option value="${l.id}" ${form.loanId===l.id?'selected':''}>${l.name} — ${fmt(l.outstanding)} outstanding</option>`).join('')}
+      </select>
+      ${selLoan?`<div style="background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.15);border-radius:12px;padding:12px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#6b7280;font-size:12px">Monthly interest</span><span style="color:#fbbf24;font-size:12px;font-weight:600">${fmt(selLoan.monthly)}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#6b7280;font-size:12px">Total outstanding</span><span style="color:#f87171;font-size:13px;font-weight:700">${fmt(selLoan.outstanding)}</span></div>
+        ${selLoan.totalPenalty>0?`<div style="display:flex;justify-content:space-between;margin-top:4px"><span style="color:#f87171;font-size:11px">⚠️ Penalties included</span><span style="color:#f87171;font-size:11px;font-weight:600">+${fmt(selLoan.totalPenalty)}</span></div>`:''}
+      </div>`:''}
+      <label class="form-label">Amount Paid (RWF) *</label>
+      <input class="form-input" type="text" inputmode="numeric" placeholder="e.g. 50,000" value="${form.amount?parseInt(form.amount).toLocaleString('en-US'):''}" oninput="handleAmountInput(this)"/>
+      <label class="form-label">Note</label>
+      <input class="form-input" placeholder="e.g. Monthly installment" value="${form.note||''}" oninput="setForm('note',this.value)"/>
+      <button class="tap btn-primary" onclick="addPayment()" style="background:linear-gradient(135deg,#059669,#10b981)">Save Payment ✓</button>
+    </div></div>`;}
+
+  // CAPITAL
+  if(modal==='addCapital'){
+    const isW=form.capitalType==='withdraw';
+    modalHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-box">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">Manage Capital</h3>
+      <div style="display:flex;background:rgba(255,255,255,0.05);border-radius:14px;padding:4px;margin-bottom:20px;gap:4px">
+        <button onclick="setForm('capitalType','add');render()" style="flex:1;padding:10px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;background:${!isW?'linear-gradient(135deg,#6366f1,#8b5cf6)':'transparent'};color:${!isW?'#fff':'#6b7280'}">➕ Add Money</button>
+        <button onclick="setForm('capitalType','withdraw');render()" style="flex:1;padding:10px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;background:${isW?'linear-gradient(135deg,#ef4444,#dc2626)':'transparent'};color:${isW?'#fff':'#6b7280'}">➖ Withdraw</button>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;justify-content:space-between">
+        <span style="color:#6b7280;font-size:12px">Current Capital</span>
+        <span style="font-size:15px;font-weight:700">${fmt(capital)}</span>
+      </div>
+      <label class="form-label">Amount (RWF) *</label>
+      <input class="form-input" type="text" inputmode="numeric" placeholder="e.g. 500,000" value="${form.amount?parseInt(form.amount).toLocaleString('en-US'):''}" oninput="handleAmountInput(this)"/>
+      <label class="form-label">Reason / Note</label>
+      <input class="form-input" placeholder="${isW?'e.g. Personal use':'e.g. New investment'}" value="${form.note||''}" oninput="setForm('note',this.value)"/>
+      ${isW&&form.amount?`<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:12px;margin-bottom:14px"><p style="color:#f87171;font-size:12px;font-weight:600">After withdrawal: ${fmt(Math.max(0,capital-parseInput(form.amount)))}</p></div>`:''}
+      <button class="tap btn-primary" onclick="addCapital()" style="background:${isW?'linear-gradient(135deg,#ef4444,#dc2626)':'linear-gradient(135deg,#6366f1,#8b5cf6)'}">
+        ${isW?'Withdraw ✓':'Add Capital ✓'}
+      </button>
+    </div></div>`;}
+
+  // DELETE TRANSACTION CONFIRM
+  if(modal==='confirmDeleteTxn'&&selected){
+    const t=txns.find(x=>x.id===selected);
+    if(t) modalHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-box">
+      <div class="modal-handle"></div>
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:44px;margin-bottom:12px">🗑️</div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Delete Transaction?</h3>
+        <p style="color:#6b7280;font-size:13px">This removes the record and reverses its effect on capital.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px;margin-bottom:20px">
+        ${[['Client',t.clientName],['Type',t.type],['Amount',fmt(t.amount)],['Date',t.date]].map(([l,v])=>`
+          <div class="row"><span style="color:#6b7280;font-size:12px">${l}</span><span style="font-size:12px;font-weight:600;text-transform:capitalize">${v}</span></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="tap" onclick="setState({modal:null})" style="flex:1;background:rgba(255,255,255,.06);color:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">Cancel</button>
+        <button class="tap" onclick="deleteTransaction('${t.id}')" style="flex:1;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">Delete ✓</button>
+      </div>
+    </div></div>`;}
+
+  // ── Toast + Nav ───────────────────────────────────────────────────
+  const toastHTML=toast?`<div class="toast" style="background:${toast.ok?'#059669':'#dc2626'}">${toast.ok?'✓':'✗'} ${toast.msg}</div>`:'';
+  const navHTML=`<nav class="nav-bar">${navItems.map(n=>`
+    <button class="nav-btn tap" onclick="go('${n.id}')">
+      <span style="font-size:20px;opacity:${screen===n.id?1:.35}">${n.emoji}</span>
+      <span style="color:${screen===n.id?'#818cf8':'#374151'};font-size:10px;font-weight:${screen===n.id?700:400}">${n.label}</span>
+      ${screen===n.id?'<div style="width:4px;height:4px;border-radius:50%;background:#6366f1;margin-top:-2px"></div>':''}
+    </button>`).join('')}</nav>`;
+
+  document.getElementById('root').innerHTML=`
+    <div class="top-bar">
+      <div>
+        <p style="color:#4b5563;font-size:12px">${new Date().toDateString()}</p>
+        <h1 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.3px">DYLN BANKS</h1>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="tap" onclick="setupNotifications()" style="background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.25);color:#fbbf24;border-radius:12px;padding:7px 12px;font-size:16px;cursor:pointer">${typeof Notification!=='undefined'&&Notification.permission==='granted'?'🔔':'🔕'}</button>
+        <button class="tap" onclick="lockApp()" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171;border-radius:12px;padding:7px 12px;font-size:16px;cursor:pointer">🔒</button>
+        <button class="tap" onclick="setState({modal:'addCapital',form:{}})" style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#818cf8;border-radius:12px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer">+ Capital</button>
+      </div>
+    </div>
+    <div class="content">${pageHTML}</div>
+    ${navHTML}${modalHTML}${toastHTML}`;
+}
+
+// ── Global bindings ───────────────────────────────────────────────
+window.go          = s => setState({screen:s,modal:null});
+window.closeModal  = e => { if(e.target.classList.contains('modal-overlay')) setState({modal:null}); };
+window.setForm     = (k,v) => { state.form[k]=v; };
+window.addLoan     = addLoan;
+window.editLoan    = editLoan;
+window.openEditLoan= openEditLoan;
+window.addPayment  = addPayment;
+window.addCapital  = addCapital;
+window.deleteLoan  = deleteLoan;
+window.deleteTransaction = deleteTransaction;
+window.markMonthPaid     = markMonthPaid;
+window.handleAmountInput = handleAmountInput;
+window.downloadStatement = downloadStatement;
+window.handlePinKey = handlePinKey;
+window.handlePinDel = handlePinDel;
+window.lockApp = () => { state.locked=true; PS.entry=''; PS.stage='check'; renderLock(); };
+
+// ── Notifications ─────────────────────────────────────────────────
+async function setupNotifications(){
+  if(!('Notification'in window)){ showToast('Notifications not supported',false); return; }
+  const p=await Notification.requestPermission();
+  if(p==='granted'){ showToast('Notifications enabled! 🔔'); checkReminders(); }
+  else showToast('Allow notifications in settings',false);
+}
+function checkReminders(){
+  if(Notification.permission!=='granted') return;
+  const loans=DB.get('fh-loans')||[];
+  loans.forEach(loan=>{
+    const calc=loanCalc(loan);
+    calc.schedule.forEach(s=>{
+      if(s.isPaid) return;
+      const tag=`dyln-${loan.id}-m${s.num}`;
+      if(s.isLate) new Notification('⚠️ Overdue — DYLN BANKS',{body:`${loan.name} missed month ${s.num}. Penalty: RWF ${calc.penaltyPerMissedMonth.toLocaleString()}`,tag,icon:'/icon-192.png'});
+      else if(s.isToday) new Notification('🔔 Payment Due Today — DYLN BANKS',{body:`${loan.name}: month ${s.num} interest due today — RWF ${s.interest.toLocaleString()}`,tag,icon:'/icon-192.png'});
+      else if(s.daysLeft===1) new Notification('⏰ Due Tomorrow — DYLN BANKS',{body:`${loan.name} month ${s.num} due tomorrow — RWF ${s.interest.toLocaleString()}`,tag,icon:'/icon-192.png'});
+    });
+  });
+}
+window.setupNotifications = setupNotifications;
+window.addEventListener('load',()=>{ if(typeof Notification!=='undefined'&&Notification.permission==='granted') checkReminders(); });
+if('serviceWorker'in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+// ── STORAGE HEALTH CHECK + BOOT ──────────────────────────────────
+// Verifies localStorage is readable/writable before starting.
+// Fails in Private/Incognito mode on some browsers.
+(function boot(){
+  try {
+    const T = '__dyln_test__';
+    localStorage.setItem(T,'1');
+    if(localStorage.getItem(T)!=='1') throw new Error();
+    localStorage.removeItem(T);
+  } catch(e) {
+    document.getElementById('root').innerHTML=`
+      <div style="position:fixed;inset:0;background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center">
+        <div style="font-size:52px;margin-bottom:20px">⚠️</div>
+        <h2 style="font-family:sans-serif;font-size:22px;font-weight:800;margin-bottom:12px">Storage Blocked</h2>
+        <p style="color:#9ca3af;font-size:14px;line-height:1.7;max-width:320px;margin-bottom:20px">
+          Your browser is blocking data storage.<br>This is usually caused by <strong style="color:#fff">Private / Incognito mode</strong>.<br><br>
+          <strong style="color:#f87171">Data cannot be saved in this mode.</strong>
+        </p>
+        <p style="color:#6b7280;font-size:13px;max-width:300px">Open the app in a <strong style="color:#818cf8">normal (non-private) browser window</strong> and your data will persist between sessions.</p>
+      </div>`;
+    return;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
